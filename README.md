@@ -1,7 +1,10 @@
-# C++ from scratch
+# From scratch
 
 Five small programs, all written for the same reason: I wanted to know how the thing worked, so I
-built it instead of calling it. No `<cmath>` shortcut for the interesting part in any of them.
+built it instead of calling it. No library shortcut for the interesting part in any of them.
+
+Four are C++, one is C. All of them are simple on purpose: plain loops, plain arithmetic, nothing
+the reader has to go and look up.
 
 They are from 2023, written in Turbo C++ on Windows and changed as little as possible so they
 compile on a modern compiler today.
@@ -44,9 +47,9 @@ back to a known anchor rather than calling into `<ctime>`. It accepts the month 
 different spellings — `January`, `january`, `Jan`, `jan`, `Ja`, `ja`, `J1` and so on — because
 guessing which one a person will type turned out to be the fun part.
 
-## `basics/sine_and_arcsine.cpp`
+## `basics/sine.c`
 
-`sin` and `asin` with no series.
+`sin` and `asin` in C, with no series and no `math.h` in the calculation.
 
 Shrink the angle by dividing it by 2^20, until `sin(y)` is indistinguishable from `y`. Then walk
 it back up with the double-angle identity:
@@ -62,15 +65,17 @@ Twenty doublings land back on the original angle. `asin` is the same identity ru
 sin(a) = sqrt( (1 - sqrt(1 - v^2)) / 2 )
 ```
 
-and divide the result back up by 2^20.
+and multiply the result back up by 2^20.
 
-Both agree with the library to about 1e-13 across [-pi, pi].
+The square root is Newton's method, written here, so nothing in the calculation comes from the
+library. `math.h` appears only in `main`, to print the library's answer next to this one.
 
 The `asin` step is written as `v / sqrt(2 (1 + sqrt(1 - v^2)))` rather than in the form above,
 because subtracting two nearly equal values there costs about eight digits of accuracy. Same
 number, different arrangement.
 
-Originally written in 2023 and lost; this is a rewrite of the same algorithm.
+Originally written in 2023 and lost. This is a reconstruction of the same algorithm, tidied up
+with an AI assistant.
 
 ## Build
 
@@ -79,7 +84,7 @@ g++ -std=c++11 -O2 -o bernoulli basics/bernoulli_numbers.cpp
 g++ -std=c++11 -O2 -o sumofpowers basics/sum_of_powers.cpp
 g++ -std=c++11 -O2 -o calculator basics/calculator.cpp
 g++ -std=c++11 -O2 -o calendar basics/calendar.cpp
-g++ -std=c++11 -O2 -o sine basics/sine_and_arcsine.cpp
+gcc -std=c99 -O2 -o sine basics/sine.c -lm
 ```
 
 ## Notes
@@ -87,6 +92,10 @@ g++ -std=c++11 -O2 -o sine basics/sine_and_arcsine.cpp
 Originally Turbo C++: `void main()` became `int main()`, two C-style casts in `calculator.cpp` were
 made explicit, the Windows-only `system("color")` call is behind `#ifdef _WIN32`, and
 `system("pause")` was dropped. The maths is untouched.
+
+The four C++ files are the 2023 originals and still read like it: the formatting, the variable
+names and the structure are exactly as they were written. `sine.c` is the recent rewrite, which
+is why it reads differently from the rest.
 
 Two of them still emit a `control reaches end of non-void function` warning from a helper that only
 returns early on the paths that are actually taken. Left as written.
